@@ -1,0 +1,39 @@
+# Signer data: never upload
+data/
+recordings/
+consent-signed/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.npy
+*.npz
+*.csv
+*.parquet
+*.zip
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Web app
+node_modules/
+dist/
+
+# System
+.DS_Store
+Thumbs.db
