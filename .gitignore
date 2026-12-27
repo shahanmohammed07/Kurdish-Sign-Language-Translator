@@ -1,5 +1,5 @@
 # Signer data: never upload
-data/
+data/*
 recordings/
 consent-signed/
 *.mp4
@@ -16,6 +16,10 @@ consent-signed/
 *.csv
 *.parquet
 *.zip
+
+# The one exception: Shahy and Lawand's own practice gestures (points, not video)
+!data/test_gestures/
+!data/test_gestures/**/*.npz
 
 # Secrets
 .env

@@ -26,9 +26,23 @@ A web app that recognises 25 everyday Kurdish Sign Language (KuSL) signs through
 | `app/` | Web app | Lawand |
 | `docs/` | Consent form, privacy risks, reports | Both |
 
+## Practice gestures: how to run it
+
+Open this folder in VS Code, choose **Terminal > New Terminal**, then run one line at a time:
+
+```powershell
+.\.venv\Scripts\python sync.py
+.\.venv\Scripts\python model\record_gestures.py
+.\.venv\Scripts\python sync.py
+.\.venv\Scripts\python model\train_gestures.py
+.\.venv\Scripts\python sync.py
+```
+
+`sync.py` gets the other person's work and sends yours.
+
 ## Rules
 
-1. **Never upload videos, photos or hand-point data of signers.** They live only on the encrypted drive.
+1. **Never upload videos, photos or hand-point data of signers.** They live only on the encrypted drive. The only exception is `data/test_gestures/`, which holds practice gestures by Shahy and Lawand.
 2. Never upload passwords, keys or signed consent forms.
 3. Work on your own branch, then ask the other person to review before merging into `main`.
 
