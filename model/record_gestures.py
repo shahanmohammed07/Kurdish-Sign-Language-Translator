@@ -30,8 +30,11 @@ GESTURES = {
     "point": "Point to the side",
     "nothing": "Rest, scratch your head, move about",
 }
+# Shown one after the other, so the clips are not all the same
+HINTS = ["right hand", "left hand", "sit closer", "sit further back", "turn a little left",
+         "turn a little right", "hand higher", "hand lower", "slower", "faster"]
 CLIPS = 30       # clips for each gesture
-READY = 1.0      # seconds to get ready
+READY = 1.5      # seconds to get ready
 RECORD = 2.0     # seconds recorded
 DATA = Path(__file__).resolve().parent.parent / "data" / "test_gestures"
 WINDOW = "Record gestures"
@@ -135,7 +138,9 @@ def main():
                           "ready": ("Get ready...", (0, 220, 255)),
                           "record": ("GO!", (80, 80, 255))}[state]
                 write(frame, *[status[0], 74, status[1]], scale=1.0)
-                write(frame, message, 108, scale=0.6)
+                if state != "paused":
+                    write(frame, "This time: " + HINTS[len(clips_in(folder)) % len(HINTS)], 108, (0, 220, 255), 0.8)
+                write(frame, message, 140, scale=0.6)
                 write(frame, "SPACE start/pause   U undo   Q stop", frame.shape[0] - 16, scale=0.6)
                 cv2.imshow(WINDOW, frame)
 

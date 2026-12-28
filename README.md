@@ -35,6 +35,7 @@ Open this folder in VS Code, choose **Terminal > New Terminal**, then run one li
 .\.venv\Scripts\python model\record_gestures.py
 .\.venv\Scripts\python sync.py
 .\.venv\Scripts\python model\train_gestures.py
+.\.venv\Scripts\python model\live_gestures.py
 .\.venv\Scripts\python sync.py
 ```
 

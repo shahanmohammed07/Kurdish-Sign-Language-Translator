@@ -5,7 +5,8 @@ from torch import nn
 
 FRAMES = 32                    # every clip is stretched or squeezed to this many frames
 ARMS = [11, 12, 13, 14, 15, 16]  # shoulders, elbows, wrists
-FEATURES = len(ARMS) * 2 + 42 * 2 + 42 * 2 + 2 + 4
+HAND_FEATURES = 20
+FEATURES = HAND_FEATURES * 2
 
 
 def even_frames(points, times):
@@ -38,18 +39,42 @@ def prepare(pose, left, right, size):
     return tuple(((a - centre) / width).astype(np.float32) for a in (pose, left, right))
 
 
+def busy_hand_first(pose, left, right):
+    """Mirror left-handed clips, so either hand can make a gesture."""
+    if (~np.isnan(left[:, 0, 0])).sum() > (~np.isnan(right[:, 0, 0])).sum():
+        return mirror(pose, left, right)
+    return pose, left, right
+
+
+def describe_hand(hand):
+    """Say which fingers are out and how the hand moves, for every frame."""
+    seen = ~np.isnan(hand[:, 0, 0])
+    if not seen.any():
+        return np.zeros((len(hand), HAND_FEATURES), np.float32)
+    from_wrist = hand - hand[:, :1]
+    palm = np.linalg.norm(from_wrist[:, 9], axis=1)[:, None, None]
+    shape = from_wrist / np.maximum(palm, 1e-3)
+    tips, knuckles = [4, 8, 12, 16, 20], [2, 5, 9, 13, 17]
+    reach = np.linalg.norm(shape[:, tips], axis=2)
+    length = np.linalg.norm(shape[:, tips] - shape[:, knuckles], axis=2)
+    gaps = np.linalg.norm(shape[:, tips[:-1]] - shape[:, tips[1:]], axis=2)
+    # Movement of the wrist and middle fingertip around their average place
+    path = hand[:, [0, 12]].reshape(len(hand), -1)
+    path = np.nan_to_num(path - np.nanmean(path, axis=0))
+    travel = np.full((len(hand), 1), np.log1p(20 * path[:, 2:].std(axis=0).max()))
+    parts = [reach, length, gaps, seen[:, None], path * 4, travel]
+    return np.nan_to_num(np.concatenate(parts, axis=1)).astype(np.float32).clip(-10, 10)
+
+
 def to_features(pose, left, right):
-    parts, seen = [pose.reshape(len(pose), -1)], []
-    shapes, moves = [], []
-    for hand in (left, right):
-        parts.append(hand.reshape(len(hand), -1))
-        from_wrist = hand - hand[:, :1]
-        reach = np.linalg.norm(from_wrist[:, 9], axis=1)[:, None, None]
-        shapes.append((from_wrist / np.maximum(reach, 1e-3)).reshape(len(hand), -1))
-        # Movement between frames, made bigger so the model notices it
-        moves.append(np.diff(hand[:, 0], axis=0, prepend=hand[:1, 0]) * 10)
-        seen.append((~np.isnan(hand[:, 0, 0])).astype(np.float32)[:, None])
-    return np.nan_to_num(np.concatenate(parts + shapes + moves + seen, axis=1)).astype(np.float32).clip(-10, 10)
+    """Numbers for the model.
+
+    It does not get the hand's direction or its place near the body, because with
+    two people it only memorised where each person held their hand. Real signs need
+    both, so add them back once about 5 signers have been recorded.
+    """
+    _, left, right = busy_hand_first(pose, left, right)
+    return np.concatenate([describe_hand(left), describe_hand(right)], axis=1)
 
 
 class GestureGRU(nn.Module):

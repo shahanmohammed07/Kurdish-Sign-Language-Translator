@@ -3,6 +3,7 @@
 Run from the project folder:
     .\\.venv\\Scripts\\python model\\train_gestures.py
 """
+import re
 import sys
 from pathlib import Path
 
@@ -22,7 +23,8 @@ rng = np.random.default_rng(0)
 def load():
     clips = []
     for file in sorted(DATA.glob("*/*/*.npz")):
-        person, gesture = file.parts[-3], file.parts[-2]
+        # lawoooos and lawoooos_2 are the same person, so they stay together in the test
+        person, gesture = re.sub(r"_\d+$", "", file.parts[-3]), file.parts[-2]
         if gesture not in GESTURES:
             continue
         with np.load(file) as f:
