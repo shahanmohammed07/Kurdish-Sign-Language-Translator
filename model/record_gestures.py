@@ -24,8 +24,8 @@ from show_hands import ARM_LINES, ARMS, HAND_LINES, LEFT, MODEL, RIGHT, draw, op
 
 GESTURES = {
     "wave": "Wave hello",
-    "thumbs_up": "Thumbs up",
-    "fist": "Make a fist",
+    "thumbs_up": "Thumb stretched up, keep still",
+    "fist": "Fist, thumb tucked in, keep still",
     "open_palm": "Show an open palm, keep still",
     "point": "Point to the side",
     "nothing": "Rest, scratch your head, move about",
@@ -33,11 +33,21 @@ GESTURES = {
 # Shown one after the other, so the clips are not all the same
 HINTS = ["right hand", "left hand", "sit closer", "sit further back", "turn a little left",
          "turn a little right", "hand higher", "hand lower", "slower", "faster"]
+# "Slower" and "faster" made people move gestures that should stay still
+STILL_HINTS = HINTS[:-2]
+STILL = {"thumbs_up", "fist", "open_palm"}
 CLIPS = 30       # clips for each gesture
 READY = 1.5      # seconds to get ready
 RECORD = 2.0     # seconds recorded
 DATA = Path(__file__).resolve().parent.parent / "data" / "test_gestures"
 WINDOW = "Record gestures"
+
+
+def hint(name, done):
+    if name == "nothing":
+        return "anything except the 5 gestures"
+    hints = STILL_HINTS if name in STILL else HINTS
+    return hints[done % len(hints)]
 
 
 def to_array(points, count):
@@ -139,7 +149,7 @@ def main():
                           "record": ("GO!", (80, 80, 255))}[state]
                 write(frame, *[status[0], 74, status[1]], scale=1.0)
                 if state != "paused":
-                    write(frame, "This time: " + HINTS[len(clips_in(folder)) % len(HINTS)], 108, (0, 220, 255), 0.8)
+                    write(frame, "This time: " + hint(name, len(clips_in(folder))), 108, (0, 220, 255), 0.8)
                 write(frame, message, 140, scale=0.6)
                 write(frame, "SPACE start/pause   U undo   Q stop", frame.shape[0] - 16, scale=0.6)
                 cv2.imshow(WINDOW, frame)

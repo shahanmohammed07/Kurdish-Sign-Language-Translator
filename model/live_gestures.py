@@ -25,7 +25,7 @@ WINDOW = "Live gestures - press Q to stop"
 SECONDS = 2.0    # the model looks at the last 2 seconds, like the recorded clips
 SURE = 0.75      # below this it says "Not sure"
 WORDS = {"wave": "Hello (wave)", "thumbs_up": "Thumbs up", "fist": "Fist",
-         "open_palm": "Open palm", "point": "Pointing", "nothing": ""}
+         "open_palm": "Open palm", "point": "Pointing", "nothing": "Resting"}
 
 
 def load_model():
@@ -93,7 +93,9 @@ def main():
                     best = int(average.argmax())
                     if average[best] < SURE:
                         text, colour = f"Not sure ({gestures[best]} {average[best]:.0%})", (0, 220, 255)
-                    elif gestures[best] != "nothing":
+                    elif gestures[best] == "nothing":
+                        text = WORDS["nothing"]
+                    else:
                         text, colour = f"{WORDS[gestures[best]]}  {average[best]:.0%}", (80, 220, 80)
 
                 draw(frame, result.pose_landmarks, ARM_LINES, ARMS)
